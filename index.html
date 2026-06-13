@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQUID GAME – Enter the Arena</title>
+  <meta name="description" content="SQUID GAME – The ultimate survival game. Once you start, there is no turning back. The winner is alone, the loser only faces death." />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==============================
+       RESET & BASE
+    ============================== */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #050505;
+      color: #e0d6d6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ==============================
+       ANIMATED BACKGROUND GRID
+    ============================== */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(255,0,85,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(255,0,85,0.04) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 80%, rgba(200,0,60,0.03) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Perspective grid lines */
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 45%;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255,0,85,0.03) 0px,
+          rgba(255,0,85,0.03) 1px,
+          transparent 1px,
+          transparent 80px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255,0,85,0.03) 0px,
+          rgba(255,0,85,0.03) 1px,
+          transparent 1px,
+          transparent 80px
+        );
+      pointer-events: none;
+      z-index: 0;
+      mask-image: linear-gradient(to top, rgba(0,0,0,0.5), transparent);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.5), transparent);
+    }
+
+    /* ==============================
+       NAVBAR
+    ============================== */
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 52px;
+      background: rgba(5, 5, 5, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,0,85,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 20px;
+      letter-spacing: 6px;
+      color: #ff0055;
+      text-transform: uppercase;
+      position: relative;
+      padding-bottom: 4px;
+      text-decoration: none;
+      text-shadow: 0 0 20px rgba(255,0,85,0.5), 0 0 40px rgba(255,0,85,0.2);
+    }
+    .logo::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 100%;
+      height: 2.5px;
+      background: linear-gradient(90deg, #ff0055, #ff4488);
+      border-radius: 2px;
+      box-shadow: 0 0 10px rgba(255,0,85,0.5);
+    }
+
+    .logo-symbols {
+      font-size: 14px;
+      letter-spacing: 8px;
+      margin-left: 8px;
+      opacity: 0.6;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 40px;
+      list-style: none;
+    }
+    .nav-links a {
+      color: #8a6a6a;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      transition: color 0.25s ease, text-shadow 0.25s ease;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -3px;
+      left: 0;
+      width: 0;
+      height: 1.5px;
+      background: #ff0055;
+      border-radius: 2px;
+      transition: width 0.3s ease;
+      box-shadow: 0 0 6px rgba(255,0,85,0.5);
+    }
+    .nav-links a:hover::after,
+    .nav-links a.active::after { width: 100%; }
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: #ffffff;
+      text-shadow: 0 0 8px rgba(255,0,85,0.3);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-signup {
+      background: transparent;
+      border: 1.5px solid rgba(255,0,85,0.4);
+      color: #cc4466;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.25s;
+      padding: 9px 22px;
+      border-radius: 8px;
+    }
+    .btn-signup:hover {
+      color: #ffffff;
+      border-color: #ff0055;
+      background: rgba(255,0,85,0.08);
+      box-shadow: 0 0 16px rgba(255,0,85,0.15);
+    }
+
+    .btn-login {
+      background: linear-gradient(135deg, #ff0055, #cc0044);
+      color: #fff;
+      border: none;
+      padding: 9px 26px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      letter-spacing: 0.3px;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 16px rgba(255,0,85,0.3);
+    }
+    .btn-login:hover {
+      background: linear-gradient(135deg, #ff2266, #dd1155);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(255,0,85,0.45);
+    }
+
+    /* ==============================
+       PAGE WRAPPER
+    ============================== */
+    .page-wrapper {
+      padding: 24px 44px 56px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ==============================
+       HERO SECTION
+    ============================== */
+    .hero-section {
+      background: linear-gradient(135deg, #1a0a10 0%, #2a0a15 40%, #150810 100%);
+      border-radius: 24px;
+      border: 1.5px solid rgba(255,0,85,0.12);
+      padding: 52px 64px 48px 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 360px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 12px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,0,85,0.08);
+    }
+
+    /* Radial glow background */
+    .hero-section::before {
+      content: '';
+      position: absolute;
+      right: -60px;
+      top: -60px;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(255,0,85,0.08) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero-section::after {
+      content: '';
+      position: absolute;
+      left: 30%;
+      bottom: -80px;
+      width: 360px;
+      height: 360px;
+      background: radial-gradient(circle, rgba(255,0,85,0.04) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    /* Curved perspective lines in hero */
+    .hero-lines {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hero-lines svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.15;
+    }
+
+    /* Decorative symbols */
+    .deco-symbols {
+      position: absolute;
+      top: 36px;
+      left: 48px;
+      font-size: 22px;
+      letter-spacing: 14px;
+      color: rgba(255,255,255,0.25);
+      font-weight: 300;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Hero content */
+    .hero-content {
+      flex: 0 0 44%;
+      z-index: 2;
+    }
+    .hero-small-text {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 8px;
+      text-transform: uppercase;
+      color: #ff4477;
+      margin-bottom: 8px;
+      text-shadow: 0 0 10px rgba(255,0,85,0.4);
+    }
+    .hero-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 72px;
+      color: #ffffff;
+      line-height: 0.95;
+      margin-bottom: 20px;
+      text-shadow: 0 6px 24px rgba(0,0,0,0.6), 0 0 40px rgba(255,0,85,0.15);
+      letter-spacing: 3px;
+    }
+    .hero-title .accent {
+      color: #ff0055;
+      text-shadow: 0 0 30px rgba(255,0,85,0.5);
+    }
+    .hero-tagline {
+      font-size: 14px;
+      color: #8a6a70;
+      letter-spacing: 0.2px;
+      line-height: 1.7;
+      max-width: 380px;
+    }
+    .hero-tagline .rule-icon {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      vertical-align: middle;
+      margin-right: 6px;
+      opacity: 0.7;
+    }
+
+    /* Hero image */
+    .hero-image-wrap {
+      flex: 0 0 54%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-main-img {
+      width: 100%;
+      max-width: 480px;
+      height: 310px;
+      object-fit: cover;
+      border-radius: 16px;
+      filter: drop-shadow(0 20px 48px rgba(0,0,0,0.7));
+      transition: transform 0.5s ease, filter 0.5s ease;
+      border: 2px solid rgba(255,0,85,0.15);
+    }
+    .hero-main-img:hover {
+      transform: scale(1.025);
+      filter: drop-shadow(0 20px 48px rgba(255,0,85,0.2));
+    }
+
+    /* ==============================
+       THUMBNAIL STRIP
+    ============================== */
+    .thumbnail-strip {
+      background: linear-gradient(135deg, #100810, #0c060a);
+      border-radius: 16px;
+      border: 1px solid rgba(255,0,85,0.08);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    .thumb-img {
+      width: 88px;
+      height: 70px;
+      object-fit: cover;
+      border-radius: 10px;
+      cursor: pointer;
+      opacity: 0.55;
+      border: 2.5px solid transparent;
+      transition: opacity 0.25s, transform 0.22s, border-color 0.25s, box-shadow 0.25s;
+      flex-shrink: 0;
+    }
+    .thumb-img:hover {
+      opacity: 1;
+      transform: scale(1.08);
+      box-shadow: 0 6px 18px rgba(255,0,85,0.2);
+    }
+    .thumb-img.active {
+      opacity: 1;
+      border-color: #ff0055;
+      box-shadow: 0 4px 16px rgba(255,0,85,0.35);
+    }
+
+    /* ==============================
+       PAGINATION DOTS
+    ============================== */
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 9px;
+      margin-bottom: 48px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2a1520;
+      cursor: pointer;
+      transition: background 0.25s, transform 0.2s, width 0.25s, box-shadow 0.25s;
+      border: none;
+    }
+    .dot.active {
+      background: #ff0055;
+      transform: scale(1.3);
+      width: 22px;
+      border-radius: 4px;
+      box-shadow: 0 0 10px rgba(255,0,85,0.5);
+    }
+
+    /* ==============================
+       GAMES SECTION (same as MENU)
+    ============================== */
+    .games-section { padding-bottom: 32px; }
+
+    .games-heading {
+      text-align: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 12px;
+      color: #ff0055;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      position: relative;
+      text-shadow: 0 0 20px rgba(255,0,85,0.3);
+    }
+    .games-heading::after {
+      content: '';
+      display: block;
+      width: 56px;
+      height: 3px;
+      background: linear-gradient(90deg, #ff0055, #ff4488);
+      border-radius: 2px;
+      margin: 10px auto 0;
+      box-shadow: 0 0 10px rgba(255,0,85,0.4);
+    }
+
+    /* Row layouts */
+    .games-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    /* Highlighted row */
+    .games-row.row-highlighted {
+      border: none;
+      border-radius: 18px;
+      padding: 12px;
+      background: transparent;
+      gap: 10px;
+    }
+
+    /* Game cards */
+    .game-card {
+      background: linear-gradient(160deg, #1a0a12, #120810);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+      border: 1px solid rgba(255,0,85,0.08);
+      position: relative;
+    }
+    .game-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 40px rgba(255,0,85,0.15), 0 0 30px rgba(255,0,85,0.08);
+      border-color: rgba(255,0,85,0.25);
+    }
+    .game-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.6) 100%);
+      z-index: 1;
+      border-radius: 14px;
+      pointer-events: none;
+    }
+    .game-card-img {
+      width: 100%;
+      height: 128px;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+    .game-card:hover .game-card-img {
+      transform: scale(1.06);
+    }
+    .game-card-label {
+      padding: 10px 10px 11px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #c0a0a8;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Status badge on cards */
+    .card-status {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-top: 4px;
+    }
+    .card-status.eliminated {
+      background: rgba(255,0,85,0.15);
+      color: #ff4477;
+    }
+    .card-status.survived {
+      background: rgba(0,255,136,0.1);
+      color: #00ff88;
+    }
+    .card-status.active-game {
+      background: rgba(255,200,0,0.1);
+      color: #ffc800;
+    }
+
+    /* ==============================
+       PRIZE POOL COUNTER
+    ============================== */
+    .prize-section {
+      text-align: center;
+      margin: 20px 0 40px;
+      padding: 32px;
+      background: linear-gradient(135deg, #1a0a10, #0f0508);
+      border-radius: 20px;
+      border: 1px solid rgba(255,200,0,0.1);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+    }
+    .prize-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      color: #886644;
+      margin-bottom: 8px;
+    }
+    .prize-amount {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 48px;
+      font-weight: 900;
+      color: #ffc800;
+      text-shadow: 0 0 30px rgba(255,200,0,0.3), 0 4px 12px rgba(0,0,0,0.4);
+      letter-spacing: 4px;
+    }
+    .prize-sub {
+      font-size: 12px;
+      color: #665544;
+      margin-top: 8px;
+      letter-spacing: 1px;
+    }
+
+    /* ==============================
+       ANIMATIONS
+    ============================== */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes neonPulse {
+      0%, 100% { opacity: 1; text-shadow: 0 0 20px rgba(255,0,85,0.5); }
+      50% { opacity: 0.85; text-shadow: 0 0 30px rgba(255,0,85,0.7); }
+    }
+    @keyframes countUp {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes glowPulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(255,0,85,0.2); }
+      50% { box-shadow: 0 0 25px rgba(255,0,85,0.4); }
+    }
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .hero-section { animation: fadeInUp 0.8s ease-out; }
+    .hero-content { animation: slideInLeft 0.9s ease-out 0.1s both; }
+    .hero-image-wrap { animation: slideInRight 0.9s ease-out 0.2s both; }
+    .game-card { animation: scaleIn 0.6s ease-out; }
+    .game-card:hover { animation: glowPulse 1.5s ease-in-out infinite; }
+    .logo { animation: neonPulse 3s ease-in-out infinite; }
+    .prize-amount { animation: countUp 1s ease-out 0.5s both; }
+
+    /* ==============================
+       ABOUT MODAL
+    ============================== */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.9);
+      animation: fadeIn 0.3s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .modal.show { display: flex; }
+
+    .modal-content {
+      background: linear-gradient(135deg, #0d0508 0%, #1a0a12 100%);
+      border: 1px solid rgba(255,0,85,0.15);
+      border-radius: 20px;
+      padding: 48px;
+      max-width: 800px;
+      width: 90%;
+      margin: auto;
+      max-height: 85vh;
+      overflow-y: auto;
+      animation: slideUp 0.4s ease-out;
+      position: relative;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(50px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 20px;
+      right: 25px;
+      font-size: 32px;
+      font-weight: bold;
+      color: #ff0055;
+      cursor: pointer;
+      transition: color 0.25s, text-shadow 0.25s;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    .close-btn:hover {
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(255,0,85,0.5);
+    }
+
+    .about-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 36px;
+      font-weight: 900;
+      color: #ff0055;
+      margin-bottom: 24px;
+      text-align: center;
+      text-shadow: 0 0 20px rgba(255,0,85,0.3);
+      letter-spacing: 4px;
+    }
+
+    .about-text {
+      color: #a08888;
+      line-height: 1.8;
+      margin-bottom: 20px;
+      font-size: 15px;
+    }
+
+    .about-section {
+      margin-bottom: 28px;
+    }
+
+    .about-section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #ff4477;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+    }
+
+    .about-location {
+      background: rgba(255, 0, 85, 0.05);
+      padding: 18px;
+      border-left: 4px solid #ff0055;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+
+    .location-text {
+      color: #c0a0a8;
+      font-weight: 500;
+    }
+
+    .contract-clause {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,0,85,0.06);
+    }
+    .clause-icon {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #ff0055;
+      border-radius: 3px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #ff0055;
+    }
+    .clause-text {
+      color: #a08888;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ==============================
+       PLAYER ID BADGE
+    ============================== */
+    .player-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,255,136,0.08);
+      border: 1px solid rgba(0,255,136,0.2);
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #00ff88;
+      margin-top: 16px;
+      animation: floatBadge 3s ease-in-out infinite;
+    }
+    .player-badge .badge-dot {
+      width: 6px;
+      height: 6px;
+      background: #00ff88;
+      border-radius: 50%;
+      box-shadow: 0 0 6px #00ff88;
+    }
+
+    /* ==============================
+       RESPONSIVE
+    ============================== */
+    @media (max-width: 1024px) {
+      .page-wrapper { padding: 18px 28px 44px; }
+      .hero-section { padding: 44px 44px 40px 44px; }
+      .hero-title { font-size: 56px; }
+      .games-row { grid-template-columns: repeat(2, 1fr); }
+      .prize-amount { font-size: 36px; }
+    }
+
+    @media (max-width: 768px) {
+      .navbar { padding: 14px 22px; }
+      .nav-links { display: none; }
+      .page-wrapper { padding: 14px 16px 36px; }
+      .hero-section {
+        flex-direction: column;
+        padding: 34px 26px;
+        min-height: auto;
+        gap: 28px;
+      }
+      .hero-content,
+      .hero-image-wrap { flex: 1 1 100%; max-width: 100%; }
+      .hero-title { font-size: 42px; }
+      .hero-main-img { height: 230px; }
+      .games-row { grid-template-columns: repeat(2, 1fr); }
+      .prize-amount { font-size: 28px; }
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #050505; }
+    ::-webkit-scrollbar-thumb { background: #ff0055; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #ff2266; }
+
+    /* Modal scrollbar */
+    .modal-content::-webkit-scrollbar { width: 4px; }
+    .modal-content::-webkit-scrollbar-track { background: transparent; }
+    .modal-content::-webkit-scrollbar-thumb { background: rgba(255,0,85,0.3); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar">
+    <a href="#" class="logo">SQUID GAME <span class="logo-symbols">○△□</span></a>
+    <ul class="nav-links">
+      <li><a href="#" class="active">Home</a></li>
+      <li><a href="#games">Games</a></li>
+      <li><a href="#" id="about-link">About</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="btn-signup" id="btn-signup">Sign Up</button>
+      <button class="btn-login" id="btn-login">Join Game</button>
+    </div>
+  </nav>
+
+  <!-- ===== MAIN ===== -->
+  <main class="page-wrapper">
+
+    <!-- ===== HERO ===== -->
+    <section class="hero-section" id="hero">
+
+      <!-- Curved perspective lines -->
+      <div class="hero-lines">
+        <svg viewBox="0 0 1200 400" preserveAspectRatio="none">
+          <path d="M0 380 Q300 200 600 300 T1200 100" stroke="#ff0055" stroke-width="1" fill="none" opacity="0.4"/>
+          <path d="M0 350 Q350 150 700 280 T1200 60" stroke="#ff0055" stroke-width="0.8" fill="none" opacity="0.3"/>
+          <path d="M0 320 Q400 100 800 260 T1200 30" stroke="#ff0055" stroke-width="0.6" fill="none" opacity="0.2"/>
+          <path d="M0 400 Q200 250 500 320 T1200 150" stroke="#ff0055" stroke-width="0.5" fill="none" opacity="0.15"/>
+          <path d="M0 300 Q500 50 1000 200 T1200 20" stroke="#ff3366" stroke-width="0.4" fill="none" opacity="0.1"/>
+          <circle cx="300" cy="180" r="1.5" fill="#ff0055" opacity="0.4"/>
+          <circle cx="700" cy="120" r="1.5" fill="#ff0055" opacity="0.3"/>
+          <circle cx="900" cy="250" r="1" fill="#ff0055" opacity="0.2"/>
+        </svg>
+      </div>
+
+      <!-- Decorative symbols -->
+      <div class="deco-symbols">○ △ □</div>
+
+      <!-- Left: Text Content -->
+      <div class="hero-content">
+        <p class="hero-small-text">The Survival</p>
+        <h1 class="hero-title"><span class="accent">Squid</span><br/>Game</h1>
+        <p class="hero-tagline">
+          <svg class="rule-icon" viewBox="0 0 16 16"><polygon points="8,1 15,15 1,15" fill="none" stroke="#ff0055" stroke-width="1.5"/></svg>
+          Once you start the game, there is no turning back.<br/>
+          <svg class="rule-icon" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="none" stroke="#ff0055" stroke-width="1.5"/></svg>
+          The winner is alone, the loser only faces death.
+        </p>
+        <div class="player-badge" id="player-badge">
+          <span class="badge-dot"></span>
+          <span id="player-id">PLAYER 456</span>
+        </div>
+      </div>
+
+      <!-- Right: Hero Image (slider) -->
+      <div class="hero-image-wrap">
+        <img
+          class="hero-main-img"
+          id="hero-main-img"
+          src="guard.png"
+          alt="Squid Game Guard"
+          onerror="this.onerror=null;this.src='https://placehold.co/480x310/1a0a10/ff0055?text=SQUID+GAME'"
+        />
+      </div>
+    </section>
+
+    <!-- ===== THUMBNAIL STRIP ===== -->
+    <div class="thumbnail-strip" id="thumbnail-strip">
+      <img class="thumb-img active" data-index="0"
+        src="guard.png"
+        alt="Guard"
+        onerror="this.onerror=null;this.src='https://placehold.co/88x70/1a0a10/ff0055?text=1'" />
+      <img class="thumb-img" data-index="1"
+        src="doll.png"
+        alt="Young-hee Doll"
+        onerror="this.onerror=null;this.src='https://placehold.co/88x70/1a0a10/ff0055?text=2'" />
+      <img class="thumb-img" data-index="2"
+        src="player.png"
+        alt="Player 456"
+        onerror="this.onerror=null;this.src='https://placehold.co/88x70/1a0a10/ff0055?text=3'" />
+      <img class="thumb-img" data-index="3"
+        src="guard.png"
+        alt="Guards Formation"
+        onerror="this.onerror=null;this.src='https://placehold.co/88x70/1a0a10/ff0055?text=4'" />
+    </div>
+
+    <!-- ===== HERO PAGINATION DOTS ===== -->
+    <div class="dots" id="hero-dots">
+      <div class="dot active" data-index="0"></div>
+      <div class="dot" data-index="1"></div>
+      <div class="dot" data-index="2"></div>
+      <div class="dot" data-index="3"></div>
+    </div>
+
+    <!-- ===== PRIZE POOL ===== -->
+    <div class="prize-section">
+      <p class="prize-label">Total Prize Pool</p>
+      <p class="prize-amount" id="prize-amount">₩ 0</p>
+      <p class="prize-sub">456 Players Entered · <span style="color:#ff4477;">201 Eliminated</span> · <span style="color:#00ff88;">255 Surviving</span></p>
+    </div>
+
+    <!-- ===== GAMES SECTION ===== -->
+    <section class="games-section" id="games">
+      <h2 class="games-heading">The Games</h2>
+
+      <!-- Row 1: 4 cards -->
+      <div class="games-row">
+        <div class="game-card" data-name="Red Light, Green Light" data-info="Players must cross a field while a giant doll watches. Move only when she says 'Green Light'. Any movement during 'Red Light' means elimination.">
+          <img class="game-card-img"
+            src="doll.png"
+            alt="Red Light Green Light"
+            onerror="this.onerror=null;this.src='https://placehold.co/320x128/1a0a12/ff0055?text=Game+1'" />
+          <div class="game-card-label">Red Light, Green Light<br><span style="font-size: 10px; opacity: 0.8;">Game 1 · The Doll</span><br><span class="card-status eliminated">255 ELIMINATED</span></div>
+        </div>
+        <div class="game-card" data-name="Honeycomb (Dalgona)" data-info="Players must carve out a shape from a honeycomb cookie using only a needle. Break the shape and you're eliminated. Shapes: ○ △ □ ☆">
+          <img class="game-card-img"
+            src="honeycomb.png"
+            alt="Honeycomb Game"
+            onerror="this.onerror=null;this.src='https://placehold.co/320x128/1a0a12/ff0055?text=Game+2'" />
+          <div class="game-card-label">Honeycomb<br><span style="font-size: 10px; opacity: 0.8;">Game 2 · Dalgona</span><br><span class="card-status eliminated">79 ELIMINATED</span></div>
+        </div>
+        <div class="game-card" data-name="Tug of War" data-info="Teams of 10 are bound together and pull a rope. The losing team falls from a great height. Teamwork and strategy are essential for survival.">
+          <img class="game-card-img"
+            src="tugofwar.png"
+            alt="Tug of War"
+            onerror="this.onerror=null;this.src='https://placehold.co/320x128/1a0a12/ff0055?text=Game+3'" />
+          <div class="game-card-label">Tug of War<br><span style="font-size: 10px; opacity: 0.8;">Game 3 · Team Battle</span><br><span class="card-status eliminated">80 ELIMINATED</span></div>
+        </div>
+        <div class="game-card" data-name="Marbles" data-info="Paired players compete head-to-head in a marble game. The loser of each pair is eliminated. Choose your partner wisely — only one survives.">
+          <img class="game-card-img"
+            src="https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?w=320&q=75&fit=crop"
+            alt="Marbles"
+            onerror="this.onerror=null;this.src='https://placehold.co/320x128/1a0a12/ff0055?text=Game+4'" />
+          <div class="game-card-label">Marbles<br><span style="font-size: 10px; opacity: 0.8;">Game 4 · Trust No One</span><br><span class="card-status eliminated">17 ELIMINATED</span></div>
+        </div>
+      </div>
+
+      <!-- Row 2: 4 cards -->
+      <div class="games-row row-highlighted">
+        <div class="game-card" data-name="Glass Stepping Stones" data-info="Players must cross a bridge of glass panels. Choose the tempered glass to survive — pick wrong, and you fall. Only 18 panels, 16 steps.">
+          <img class="game-card-img"
+            src="https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?w=320&q=75&fit=crop"
+            alt="Glass Bridge"
+            onerror="this.onerror=null;this.src='https://placehold.co/320x128/1a0a12/ff0055?text=Game+5'" />
+          <div class="game-card-label">Glass Bridge<br><span style="font-size: 10px; opacity: 0.8;">Game 5 · Stepping Stones</span><br><span class="card-status eliminated">14 ELIMINATED</span></div>
+        </div>
+        <div class="game-card" data-name="Squid Game (Final)" data-info="The final game. Attack and defense on a squid-shaped court. The attacker must tap the squid's head. The defender must stop them. Winner takes all.">
+          <img class="game-card-img"
+            src="guard.png"
+            alt="Squid Game Final"
+            onerror="this.onerror=null;this.src='https://placehold.co/320x128/1a0a12/ff0055?text=Final'" />
+          <div class="game-card-label">Squid Game<br><span style="font-size: 10px; opacity: 0.8;">Final · Winner Takes All</span><br><span class="card-status active-game">⚡ FINAL ROUND</span></div>
+        </div>
+        <div class="game-card" data-name="The Front Man" data-info="The mysterious masked leader who oversees all games. Identity unknown. Reports directly to the Host. Wears a black geometric mask.">
+          <img class="game-card-img"
+            src="player.png"
+            alt="Front Man"
+            onerror="this.onerror=null;this.src='https://placehold.co/320x128/1a0a12/ff0055?text=Front+Man'" />
+          <div class="game-card-label">The Front Man<br><span style="font-size: 10px; opacity: 0.8;">Leader · The Authority</span><br><span class="card-status" style="background:rgba(255,255,255,0.05);color:#888;">◼ CLASSIFIED</span></div>
+        </div>
+        <div class="game-card" data-name="The VIPs" data-info="The wealthy elite who bet on the games for entertainment. They watch from private rooms wearing gold animal masks. The true puppet masters.">
+          <img class="game-card-img"
+            src="https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=320&q=75&fit=crop"
+            alt="VIPs"
+            onerror="this.onerror=null;this.src='https://placehold.co/320x128/1a0a12/ffc800?text=VIPs'" />
+          <div class="game-card-label">The VIPs<br><span style="font-size: 10px; opacity: 0.8;">Gold Masks · Watchers</span><br><span class="card-status" style="background:rgba(255,200,0,0.1);color:#ffc800;">👑 SPECTATORS</span></div>
+        </div>
+      </div>
+
+      <!-- Game pagination dots -->
+      <div class="dots" id="game-dots" style="margin-top: 20px; margin-bottom: 0;">
+        <div class="dot active" data-index="0"></div>
+        <div class="dot" data-index="1"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== ABOUT MODAL ===== -->
+  <div id="about-modal" class="modal">
+    <div class="modal-content">
+      <button class="close-btn">&times;</button>
+
+      <h2 class="about-title">○ △ □</h2>
+
+      <div class="about-section">
+        <h3 class="about-section-title">About Squid Game</h3>
+        <p class="about-text">
+          Squid Game is a deadly survival competition where 456 players, all deeply in debt,
+          risk their lives playing a series of children's games for the chance to win
+          ₩45.6 billion. Behind the colorful games lies a dark world of desperation,
+          betrayal, and the ultimate question: how far will you go to survive?
+        </p>
+      </div>
+
+      <div class="about-section">
+        <h3 class="about-section-title">The Contract</h3>
+        <div class="contract-clause">
+          <div class="clause-icon">△</div>
+          <p class="clause-text"><strong>Clause 1:</strong> A player is not allowed to stop playing.</p>
+        </div>
+        <div class="contract-clause">
+          <div class="clause-icon">□</div>
+          <p class="clause-text"><strong>Clause 2:</strong> A player who refuses to play will be eliminated.</p>
+        </div>
+        <div class="contract-clause">
+          <div class="clause-icon">○</div>
+          <p class="clause-text"><strong>Clause 3:</strong> Games may be terminated if a majority agrees.</p>
+        </div>
+      </div>
+
+      <div class="about-section">
+        <h3 class="about-section-title">The Arena</h3>
+        <div class="about-location">
+          <p class="location-text" style="font-size: 13px; margin-bottom: 12px; color: #ff0055;">📍 Unknown Location — Isolated Island</p>
+          <p class="location-text" style="margin: 8px 0; font-weight: 600;">Secret Underground Facility</p>
+          <p class="location-text" style="margin: 4px 0;">South Korea, Undisclosed Coordinates</p>
+          <p class="location-text" style="margin: 4px 0; font-weight: 600;">Access: Invitation Only</p>
+          <p class="location-text" style="margin-top: 14px; border-top: 1px solid rgba(255,0,85,0.15); padding-top: 12px;">
+            🎭 <span style="color: #ff0055;">Front Man — In Command</span>
+          </p>
+          <p class="location-text" style="margin-top: 8px;">
+            👤 <span style="color: #ffc800; font-weight: 600;">The Host — Il-nam (001)</span>
+          </p>
+          <p class="location-text" style="margin-top: 12px; background: rgba(255,0,85,0.08); padding: 8px; border-radius: 6px;">
+            ⏰ Games run until <span style="color: #ff0055; font-weight: 700;">1 player remains</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="about-section">
+        <h3 class="about-section-title">The 6 Games</h3>
+        <ul style="list-style: none; padding-left: 20px; margin-top: 12px;">
+          <li style="color: #a08888; margin-bottom: 8px;">① Red Light, Green Light — The Doll watches</li>
+          <li style="color: #a08888; margin-bottom: 8px;">② Honeycomb — Carve the shape ○ △ □ ☆</li>
+          <li style="color: #a08888; margin-bottom: 8px;">③ Tug of War — Team of 10, one falls</li>
+          <li style="color: #a08888; margin-bottom: 8px;">④ Marbles — Trust your partner... then betray</li>
+          <li style="color: #a08888; margin-bottom: 8px;">⑤ Glass Stepping Stones — Choose wisely</li>
+          <li style="color: #a08888;">⑥ Squid Game — The Final Battle</li>
+        </ul>
+      </div>
+
+      <div class="about-section">
+        <h3 class="about-section-title">Key Characters</h3>
+        <p class="about-text">
+          • <strong style="color:#00ff88;">Seong Gi-hun (456)</strong> — The protagonist, a desperate father<br>
+          • <strong style="color:#ff4477;">Cho Sang-woo (218)</strong> — Brilliant but ruthless strategist<br>
+          • <strong style="color:#ffc800;">Kang Sae-byeok (067)</strong> — North Korean defector, fierce survivor<br>
+          • <strong style="color:#ff0055;">Oh Il-nam (001)</strong> — The eldest player, mysterious past<br>
+          • <strong style="color:#888;">The Front Man</strong> — Masked overseer of the games<br>
+          • <strong style="color:#ffc800;">The VIPs</strong> — Wealthy spectators who bet on lives
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== JAVASCRIPT ===== -->
+  <script>
+    // ── Navigation Links Active State ───────────────────────────────────
+    const navLinks = document.querySelectorAll('.nav-links a');
+
+    navLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        navLinks.forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+      });
+    });
+
+    // ── Signup Button Logic ─────────────────────────────────────────────
+    const signupBtn = document.getElementById('btn-signup');
+    if (signupBtn) {
+      signupBtn.addEventListener('click', () => {
+        const playerNum = Math.floor(Math.random() * 456) + 1;
+        const paddedNum = String(playerNum).padStart(3, '0');
+        alert(`🎮 Welcome, Player ${paddedNum}!\n\n○ △ □\n\nYou have been registered for the games.\nSign your contract and prepare yourself.\n\nRemember: Once you start, there is no turning back.`);
+      });
+    }
+
+    // ── Join Game Button Logic ──────────────────────────────────────────
+    const loginBtn = document.getElementById('btn-login');
+    if (loginBtn) {
+      loginBtn.addEventListener('click', () => {
+        const playerNum = Math.floor(Math.random() * 456) + 1;
+        const paddedNum = String(playerNum).padStart(3, '0');
+        document.getElementById('player-id').textContent = `PLAYER ${paddedNum}`;
+        document.getElementById('player-badge').style.animation = 'none';
+        document.getElementById('player-badge').offsetHeight; // trigger reflow
+        document.getElementById('player-badge').style.animation = 'floatBadge 3s ease-in-out infinite';
+        alert(`⚠️ CONTRACT SIGNED ⚠️\n\nYou are now Player ${paddedNum}.\n\n▲ Clause 1: You cannot stop playing.\n■ Clause 2: Refusal means elimination.\n● Clause 3: Majority can terminate.\n\n₩45,600,000,000 awaits the survivor.`);
+      });
+    }
+
+    // ── About Modal Logic ───────────────────────────────────────────────
+    const aboutLink = document.getElementById('about-link');
+    const aboutModal = document.getElementById('about-modal');
+    const closeBtn = document.querySelector('.close-btn');
+
+    aboutLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      navLinks.forEach(l => l.classList.remove('active'));
+      aboutLink.classList.add('active');
+      aboutModal.classList.add('show');
+      document.body.style.overflow = 'hidden';
+    });
+
+    closeBtn.addEventListener('click', () => {
+      aboutModal.classList.remove('show');
+      document.body.style.overflow = 'auto';
+      navLinks.forEach(l => l.classList.remove('active'));
+      navLinks[0].classList.add('active');
+    });
+
+    aboutModal.addEventListener('click', (e) => {
+      if (e.target === aboutModal) {
+        aboutModal.classList.remove('show');
+        document.body.style.overflow = 'auto';
+        navLinks.forEach(l => l.classList.remove('active'));
+        navLinks[0].classList.add('active');
+      }
+    });
+
+    // ── Game Card Click Handler ─────────────────────────────────────────
+    const gameCards = document.querySelectorAll('.game-card');
+    gameCards.forEach(card => {
+      card.addEventListener('click', () => {
+        const gameName = card.getAttribute('data-name');
+        const gameInfo = card.getAttribute('data-info');
+        alert(`🎮 ${gameName}\n\n${gameInfo}`);
+      });
+    });
+
+    // ── Hero slider images ──────────────────────────────────────────────
+    const heroImages = [
+      'guard.png',
+      'doll.png',
+      'player.png',
+      'guard.png'
+    ];
+
+    const mainImg     = document.getElementById('hero-main-img');
+    const thumbImgs   = document.querySelectorAll('.thumb-img');
+    const heroDots    = document.querySelectorAll('#hero-dots .dot');
+    let   currentSlide = 0;
+
+    function setSlide(index) {
+      currentSlide = index;
+
+      // Update main image with fade
+      mainImg.style.opacity = '0';
+      setTimeout(() => {
+        mainImg.src = heroImages[index];
+        mainImg.style.opacity = '1';
+      }, 180);
+
+      // Active states
+      thumbImgs.forEach((t, i) => {
+        t.classList.toggle('active', i === index);
+      });
+      heroDots.forEach((d, i) => {
+        d.classList.toggle('active', i === index);
+      });
+    }
+
+    // Hero image transition
+    mainImg.style.transition = 'opacity 0.18s ease';
+
+    // Thumbnail click
+    thumbImgs.forEach((img, i) => {
+      img.addEventListener('click', () => setSlide(i));
+    });
+
+    // Hero dot click
+    heroDots.forEach((dot, i) => {
+      dot.addEventListener('click', () => setSlide(i));
+    });
+
+    // Auto-rotate every 4 seconds
+    setInterval(() => {
+      setSlide((currentSlide + 1) % heroImages.length);
+    }, 4000);
+
+    // ── Game pagination dots ────────────────────────────────────────────
+    const gameDots = document.querySelectorAll('#game-dots .dot');
+    gameDots.forEach(dot => {
+      dot.addEventListener('click', () => {
+        gameDots.forEach(d => d.classList.remove('active'));
+        dot.classList.add('active');
+      });
+    });
+
+    // ── Prize Pool Count-Up Animation ───────────────────────────────────
+    function animatePrize() {
+      const target = 45600000000; // ₩45.6 Billion
+      const duration = 2500;
+      const startTime = performance.now();
+      const prizeEl = document.getElementById('prize-amount');
+
+      function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        // Ease-out cubic
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.floor(target * eased);
+
+        // Format with commas
+        const formatted = current.toLocaleString('ko-KR');
+        prizeEl.textContent = `₩ ${formatted}`;
+
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        }
+      }
+
+      requestAnimationFrame(update);
+    }
+
+    // Start count-up when page loads
+    setTimeout(animatePrize, 800);
+  </script>
+
+</body>
+</html>
